@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">FNF Chart</string>
+    <string name="file_saved_success">Archivo guardado correctamente</string>
+    <string name="file_save_error">No se pudo guardar el archivo</string>
+</resources>

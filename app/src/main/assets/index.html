@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Conversor y Visor FNF: Leather → Psych 1.0.4</title>
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --surface: #ffffff;
+      --surface-alt: #eef0f6;
+      --border: #d8dce8;
+      --text: #141724;
+      --text-muted: #5a6278;
+      --accent: #5b46f6;
+      --accent-hover: #4935e0;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(91, 70, 246, 0.12);
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+      --ok-bg: rgba(22, 163, 74, 0.12);
+      --ok-border: #16a34a;
+      --ok-text: #166534;
+      --err-bg: rgba(220, 38, 38, 0.12);
+      --err-border: #dc2626;
+      --err-text: #991b1b;
+      --canvas-bg: #fafbfe;
+      --lane-alt: rgba(20, 23, 36, 0.035);
+      --lane-line: rgba(20, 23, 36, 0.12);
+      --lane-center: rgba(20, 23, 36, 0.55);
+      --beat-line: rgba(20, 23, 36, 0.08);
+      --sec-true: #16a34a;
+      --sec-false: #dc2626;
+      --gutter-bg: #eef0f6;
+      --gutter-text: #3f465c;
+      --note-stroke: rgba(15, 18, 30, 0.72);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d0f18;
+        --surface: #161926;
+        --surface-alt: #1f2437;
+        --border: #2c334d;
+        --text: #f1f4fc;
+        --text-muted: #9ba5c2;
+        --accent: #7c6bff;
+        --accent-hover: #8f80ff;
+        --accent-text: #ffffff;
+        --accent-soft: rgba(124, 107, 255, 0.18);
+        --warn-bg: rgba(251, 191, 36, 0.13);
+        --warn-border: #f59e0b;
+        --warn-text: #fcd34d;
+        --ok-bg: rgba(34, 197, 94, 0.13);
+        --ok-border: #22c55e;
+        --ok-text: #86efac;
+        --err-bg: rgba(248, 113, 113, 0.14);
+        --err-border: #ef4444;
+        --err-text: #fca5a5;
+        --canvas-bg: #101320;
+        --lane-alt: rgba(255, 255, 255, 0.035);
+        --lane-line: rgba(255, 255, 255, 0.12);
+        --lane-center: rgba(255, 255, 255, 0.62);
+        --beat-line: rgba(255, 255, 255, 0.07);
+        --sec-true: #22c55e;
+        --sec-false: #ef4444;
+        --gutter-bg: #191d2e;
+        --gutter-text: #b7c0db;
+        --note-stroke: rgba(10, 12, 20, 0.9);
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-right: calc(14px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(14px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .badge-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* File Selector */
+    .file-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 64px;
+      padding: 14px 16px;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .file-label:active {
+      transform: scale(0.99);
+    }
+
+    .file-label strong {
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    .file-label span {
+      font-size: 13px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    #fileInput {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .file-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .format-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Notices */
+    .notices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notices-title {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .notice {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      border-left: 4px solid transparent;
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice.ok {
+      background: var(--ok-bg);
+      border-left-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .notice.err {
+      background: var(--err-bg);
+      border-left-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .notice.muted {
+      background: var(--surface-alt);
+      border-left-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Viewer */
+    .zoom-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zoom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .zoom-header small {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    #zoomSlider {
+      width: 100%;
+      height: 34px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .lane-header-bar {
+      display: flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .lane-gutter-label {
+      width: 48px;
+      flex-shrink: 0;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .lane-labels-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      text-align: center;
+    }
+
+    .lane-labels-grid span:nth-child(4) {
+      border-right: 2px solid var(--lane-center);
+    }
+
+    .canvas-scroll {
+      width: 100%;
+      height: 58vh;
+      min-height: 300px;
+      max-height: 560px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #chartCanvas {
+      display: block;
+      width: 100%;
+    }
+
+    .empty-canvas-msg {
+      padding: 48px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Summary & Legend */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--note-stroke);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .line-swatch {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div>
+        <h1>Conversor FNF</h1>
+        <p>Leather Engine → Psych Engine 1.0.4</p>
+      </div>
+      <div class="badge-dots" aria-hidden="true">
+        <span style="background:#c24b99"></span>
+        <span style="background:#00ffff"></span>
+        <span style="background:#12fa05"></span>
+        <span style="background:#f9393f"></span>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Selector de archivo">
+      <label class="file-label" for="fileInput">
+        <strong>Seleccionar archivo .json</strong>
+        <span id="fileNameLabel">Toca aquí para cargar un chart de Leather o Psych</span>
+      </label>
+      <input id="fileInput" type="file" accept=".json,application/json">
+
+      <div id="fileMeta" class="file-meta hidden">
+        <span id="fileStatusText">Archivo cargado</span>
+        <span id="formatPill" class="format-pill">Formato</span>
+      </div>
+
+      <div id="fileError" class="notice err hidden" style="margin-top:10px;"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Modos de la aplicación">
+      <button id="tabConvertBtn" class="tab-btn" role="tab" aria-selected="true" aria-controls="panelConvert" type="button">
+        Convertir
+      </button>
+      <button id="tabViewerBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelViewer" type="button">
+        Visor
+      </button>
+    </nav>
+
+    <!-- PESTAÑA CONVERTIR -->
+    <section id="panelConvert" class="panel active" role="tabpanel" aria-labelledby="tabConvertBtn">
+      <div class="card">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="songNameInput">Nombre de la canción</label>
+            <input id="songNameInput" type="text" placeholder="ej. Test" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="bpmInput">BPM inicial</label>
+            <input id="bpmInput" type="number" inputmode="decimal" step="any" min="1" value="120" placeholder="120">
+          </div>
+
+          <div class="field">
+            <label for="speedInput">Velocidad</label>
+            <input id="speedInput" type="number" inputmode="decimal" step="any" min="0.1" value="2" placeholder="2.0">
+          </div>
+
+          <div class="field">
+            <label for="player2Input">player2</label>
+            <input id="player2Input" type="text" placeholder="dad" value="dad" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="gfInput">gf</label>
+            <input id="gfInput" type="text" placeholder="gf" value="gf" autocomplete="off">
+          </div>
+
+          <div class="field full">
+            <label for="stageInput">stage</label>
+            <input id="stageInput" type="text" placeholder="stage" value="stage" autocomplete="off">
+          </div>
+        </div>
+
+        <button id="downloadBtn" class="primary-btn" type="button" style="margin-top:14px;">
+          Convertir y descargar
+        </button>
+        <div id="downloadFeedback" class="notice ok hidden" style="margin-top:10px;"></div>
+      </div>
+
+      <section class="card" aria-label="Cuadro de avisos">
+        <h2 class="notices-title">Avisos de compatibilidad</h2>
+        <div id="noticesList" class="notices">
+          <div class="notice muted">Carga un archivo .json para analizar su compatibilidad con Psych Engine 1.0.4.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- PESTAÑA VISOR -->
+    <section id="panelViewer" class="panel" role="tabpanel" aria-labelledby="tabViewerBtn">
+      <div class="card">
+        <div class="zoom-row">
+          <div class="zoom-header">
+            <label for="zoomSlider">Zoom: <span id="zoomValueLabel">0.14</span> px/ms</label>
+            <small id="zoomCapNotice">Tope máximo: 30 000 px</small>
+          </div>
+          <input id="zoomSlider" type="range" min="0.03" max="0.45" step="0.01" value="0.14">
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="lane-header-bar" aria-hidden="true">
+            <div class="lane-gutter-label">Sec</div>
+            <div class="lane-labels-grid">
+              <span>0</span><span>1</span><span>2</span><span>3</span>
+              <span>4</span><span>5</span><span>6</span><span>7</span>
+            </div>
+          </div>
+          <div id="canvasScroll" class="canvas-scroll">
+            <div id="emptyViewerMsg" class="empty-canvas-msg">
+              Selecciona un archivo .json arriba para visualizar las notas y secciones del chart.
+            </div>
+            <canvas id="chartCanvas" class="hidden"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" aria-label="Resumen del chart">
+        <h2 class="notices-title">Resumen</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span id="statNotes" class="stat-value">0</span>
+            <span class="stat-label">Notas</span>
+          </div>
+          <div class="stat-box">
+            <span id="statSections" class="stat-value">0</span>
+            <span class="stat-label">Secciones</span>
+          </div>
+          <div class="stat-box">
+            <span id="statDuration" class="stat-value">0.0 s</span>
+            <span class="stat-label">Duración</span>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><i class="swatch" style="background:#c24b99"></i> Izquierda (0, 4)</span>
+          <span class="legend-item"><i class="swatch" style="background:#00ffff"></i> Abajo (1, 5)</span>
+          <span class="legend-item"><i class="swatch" style="background:#12fa05"></i> Arriba (2, 6)</span>
+          <span class="legend-item"><i class="swatch" style="background:#f9393f"></i> Derecha (3, 7)</span>
+          <span class="legend-item"><i class="line-swatch" style="background:var(--sec-true)"></i> mustHit: true</span>
+          <span class="legend-item"><i class="line-swatch" style="background:var(--sec-false)"></i> mustHit: false</span>
+          <span class="legend-item"><strong style="color:var(--text)">★</strong> Nota especial</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LANE_COLORS = ["#c24b99", "#00ffff", "#12fa05", "#f9393f"];
+      const MAX_CANVAS_HEIGHT = 30000;
+      const GUTTER_WIDTH = 48;
+
+      const state = {
+        rawRoot: null,
+        sourceSong: null,
+        fileName: "",
+        detectedFormat: "",
+        activeTab: "convert"
+      };
+
+      const el = {
+        fileInput: document.getElementById("fileInput"),
+        fileNameLabel: document.getElementById("fileNameLabel"),
+        fileMeta: document.getElementById("fileMeta"),
+        fileStatusText: document.getElementById("fileStatusText"),
+        formatPill: document.getElementById("formatPill"),
+        fileError: document.getElementById("fileError"),
+        tabConvertBtn: document.getElementById("tabConvertBtn"),
+        tabViewerBtn: document.getElementById("tabViewerBtn"),
+        panelConvert: document.getElementById("panelConvert"),
+        panelViewer: document.getElementById("panelViewer"),
+        songNameInput: document.getElementById("songNameInput"),
+        bpmInput: document.getElementById("bpmInput"),
+        speedInput: document.getElementById("speedInput"),
+        player2Input: document.getElementById("player2Input"),
+        gfInput: document.getElementById("gfInput"),
+        stageInput: document.getElementById("stageInput"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        downloadFeedback: document.getElementById("downloadFeedback"),
+        noticesList: document.getElementById("noticesList"),
+        zoomSlider: document.getElementById("zoomSlider"),
+        zoomValueLabel: document.getElementById("zoomValueLabel"),
+        zoomCapNotice: document.getElementById("zoomCapNotice"),
+        canvasScroll: document.getElementById("canvasScroll"),
+        emptyViewerMsg: document.getElementById("emptyViewerMsg"),
+        chartCanvas: document.getElementById("chartCanvas"),
+        statNotes: document.getElementById("statNotes"),
+        statSections: document.getElementById("statSections"),
+        statDuration: document.getElementById("statDuration")
+      };
+
+      function cloneDeep(value) {
+        try {
+          return JSON.parse(JSON.stringify(value));
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function normalizeNoteType(rawType) {
+        if (rawType === undefined || rawType === null) return "";
+        if (typeof rawType === "number") {
+          return rawType === 0 ? "" : String(rawType);
+        }
+        const trimmed = String(rawType).trim();
+        if (trimmed === "" || trimmed === "0" || trimmed.toLowerCase() === "default") {
+          return "";
+        }
+        return trimmed;
+      }
+
+      function extractRawNoteType(note) {
+        if (!Array.isArray(note)) return "";
+        if (note.length >= 5) {
+          if (note[4] !== undefined && note[4] !== null) return note[4];
+          if (note[3] !== undefined && note[3] !== null) return note[3];
+          return "";
+        }
+        if (note.length === 4) {
+          return note[3];
+        }
+        return "";
+      }
+
+      function getInitialBpm() {
+        const parsed = parseFloat(el.bpmInput.value);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        if (state.sourceSong && typeof state.sourceSong.bpm === "number" && Number.isFinite(state.sourceSong.bpm) && state.sourceSong.bpm > 0) {
+          return state.sourceSong.bpm;
+        }
+        return 120;
+      }
+
+      function getSpeed() {
+        const parsed = parseFloat(el.speedInput.value);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        return 1;
+      }
+
+      function detectChartFormat(songObj) {
+        const notes = Array.isArray(songObj.notes) ? songObj.notes : [];
+        let hasLeatherSigns = false;
+        let hasPsychSigns = false;
+
+        if (typeof songObj.keyCount === "number") hasLeatherSigns = true;
+        for (let i = 0; i < notes.length; i++) {
+          const sec = notes[i];
+          if (!sec || typeof sec !== "object") continue;
+          if ("typeOfSection" in sec || "lengthInSteps" in sec) hasLeatherSigns = true;
+          if ("sectionBeats" in sec || "gfSection" in sec) hasPsychSigns = true;
+          if (Array.isArray(sec.sectionNotes)) {
+            for (let j = 0; j < sec.sectionNotes.length; j++) {
+              const n = sec.sectionNotes[j];
+              if (Array.isArray(n) && n.length >= 5) hasLeatherSigns = true;
+            }
+          }
+        }
+
+        if (hasLeatherSigns && !hasPsychSigns) return "Leather Engine";
+        if (hasPsychSigns && !hasLeatherSigns) return "Psych Engine";
+        if (hasLeatherSigns && hasPsychSigns) return "Mixto (Leather / Psych)";
+        return "JSON genérico";
+      }
+
+      function convertChart() {
+        if (!state.sourceSong) return null;
+
+        const src = state.sourceSong;
+        const root = state.rawRoot || {};
+        const rawNotes = Array.isArray(src.notes) ? src.notes : [];
+        const initialBpm = getInitialBpm();
+        const speed = getSpeed();
+
+        const songName = el.songNameInput.value.trim() ||
+          (typeof src.song === "string" && src.song.trim() ? src.song.trim() : "SinTitulo");
+        const player1 = (typeof src.player1 === "string" && src.player1.trim()) ? src.player1.trim() : "bf";
+        const player2 = el.player2Input.value.trim() || "dad";
+        const gfVersion = el.gfInput.value.trim() || "gf";
+        const stage = el.stageInput.value.trim() || "stage";
+
+        let activeBpm = initialBpm;
+        const specialTypes = new Set();
+        let maxLaneFound = -1;
+        let minLaneFound = 0;
+        let totalNotes = 0;
+
+        const convertedSections = rawNotes.map((sec) => {
+          const safeSec = (sec && typeof sec === "object") ? sec : {};
+          const changeBPM = Boolean(safeSec.changeBPM);
+          const secBpm = Number(safeSec.bpm);
+          if (changeBPM && Number.isFinite(secBpm) && secBpm > 0) {
+            activeBpm = secBpm;
+          }
+
+          const rawSteps = Number(safeSec.lengthInSteps);
+          const rawBeats = Number(safeSec.sectionBeats);
+          let sectionBeats = 4;
+          if (Number.isFinite(rawSteps) && rawSteps > 0) {
+            sectionBeats = rawSteps / 4;
+          } else if (Number.isFinite(rawBeats) && rawBeats > 0) {
+            sectionBeats = rawBeats;
+          }
+
+          const mustHitSection = safeSec.mustHitSection !== undefined ? Boolean(safeSec.mustHitSection) : true;
+          const altAnim = Boolean(safeSec.altAnim);
+          const gfSection = Boolean(safeSec.gfSection);
+
+          const rawSectionNotes = Array.isArray(safeSec.sectionNotes) ? safeSec.sectionNotes : [];
+          const sectionNotes = [];
+
+          for (let i = 0; i < rawSectionNotes.length; i++) {
+            const n = rawSectionNotes[i];
+            if (!Array.isArray(n) || n.length < 2) continue;
+
+            const time = Number(n[0]);
+            const lane = Number(n[1]);
+            const sustain = Number(n[2]);
+
+            const safeTime = Number.isFinite(time) ? time : 0;
+            const safeLane = Number.isFinite(lane) ? lane : 0;
+            const safeSustain = (Number.isFinite(sustain) && sustain > 0) ? sustain : 0;
+
+            if (safeLane > maxLaneFound) maxLaneFound = safeLane;
+            if (safeLane < minLaneFound) minLaneFound = safeLane;
+
+            const noteType = normalizeNoteType(extractRawNoteType(n));
+            if (noteType !== "") {
+              specialTypes.add(noteType);
+            }
+
+            sectionNotes.push([safeTime, safeLane, safeSustain, noteType]);
+            totalNotes++;
+          }
+
+          return {
+            sectionNotes,
+            sectionBeats,
+            mustHitSection,
+            gfSection,
+            altAnim,
+            bpm: activeBpm,
+            changeBPM
+          };
+        });
+
+        const rawEvents = Array.isArray(src.events)
+          ? cloneDeep(src.events)
+          : (Array.isArray(root.events) ? cloneDeep(root.events) : []);
+
+        const psychData = {
+          song: {
+            song: songName,
+            notes: convertedSections,
+            events: rawEvents,
+            bpm: initialBpm,
+            needsVoices: typeof src.needsVoices === "boolean" ? src.needsVoices : true,
+            player1,
+            player2,
+            gfVersion,
+            speed,
+            stage,
+            arrowSkin: "",
+            splashSkin: "noteSplashes"
+          }
+        };
+
+        return {
+          psychData,
+          meta: {
+            keyCount: src.keyCount,
+            maxLaneFound,
+            minLaneFound,
+            specialTypes: Array.from(specialTypes),
+            eventsCount: rawEvents.length,
+            totalNotes,
+            sectionCount: convertedSections.length
+          }
+        };
+      }
+
+      function renderNotices() {
+        const result = convertChart();
+        el.noticesList.innerHTML = "";
+
+        if (!result) {
+          const empty = document.createElement("div");
+          empty.className = "notice muted";
+          empty.textContent = "Carga un archivo .json para analizar su compatibilidad con Psych Engine 1.0.4.";
+          el.noticesList.appendChild(empty);
+          return;
+        }
+
+        const { keyCount, maxLaneFound, minLaneFound, specialTypes, eventsCount } = result.meta;
+        const warnings = [];
+
+        if (typeof keyCount === "number" && Number.isFinite(keyCount) && keyCount !== 4) {
+          warnings.push(
+            `El chart tiene keyCount = ${keyCount}. Psych Engine solo soporta 4 teclas por lado (8 carriles: 0-7); el mapeo puede quedar incompleto.`
+          );
+        } else if (maxLaneFound >= 8 || minLaneFound < 0) {
+          warnings.push(
+            `Se detectaron notas en carriles fuera del rango 0-7 (carril ${minLaneFound < 0 ? minLaneFound : maxLaneFound}). Psych Engine solo soporta 4 teclas por lado.`
+          );
+        }
+
+        if (specialTypes.length > 0) {
+          warnings.push(
+            `Tipos de nota especiales encontrados: ${specialTypes.join(", ")}. No existen en Psych Engine sin un script personalizado.`
+          );
+        }
+
+        if (eventsCount > 0) {
+          warnings.push(
+            `El chart contiene ${eventsCount} evento(s). Se copian tal cual al archivo convertido y pueden no funcionar en Psych Engine 1.0.4.`
+          );
+        }
+
+        if (warnings.length === 0) {
+          const okDiv = document.createElement("div");
+          okDiv.className = "notice ok";
+          okDiv.textContent = "Sin advertencias: chart de 4 teclas sin tipos de nota especiales ni eventos.";
+          el.noticesList.appendChild(okDiv);
+        } else {
+          warnings.forEach((msg) => {
+            const div = document.createElement("div");
+            div.className = "notice warn";
+            div.textContent = msg;
+            el.noticesList.appendChild(div);
+          });
+        }
+      }
+
+      function computeTimelineAndStats() {
+        const result = convertChart();
+        if (!result) return null;
+
+        const sections = result.psychData.song.notes;
+        const initialBpm = getInitialBpm();
+        let activeBpm = initialBpm;
+        let currentTimeMs = 0;
+        let maxNoteEndMs = 0;
+
+        const sectionTimings = sections.map((sec, index) => {
+          if (sec.changeBPM && Number.isFinite(sec.bpm) && sec.bpm > 0) {
+            activeBpm = sec.bpm;
+          }
+          const durationMs = sec.sectionBeats * 60000 / activeBpm;
+          const startMs = currentTimeMs;
+          const endMs = startMs + durationMs;
+          currentTimeMs = endMs;
+
+          for (let i = 0; i < sec.sectionNotes.length; i++) {
+            const n = sec.sectionNotes[i];
+            const endNote = n[0] + (n[2] || 0);
+            if (endNote > maxNoteEndMs) maxNoteEndMs = endNote;
+          }
+
+          return {
+            index,
+            startMs,
+            endMs,
+            durationMs,
+            bpm: activeBpm,
+            changeBPM: sec.changeBPM,
+            mustHitSection: sec.mustHitSection,
+            sectionBeats: sec.sectionBeats,
+            notes: sec.sectionNotes
+          };
+        });
+
+        const totalDurationMs = Math.max(currentTimeMs, maxNoteEndMs, 1000);
+        return {
+          sections: sectionTimings,
+          totalNotes: result.meta.totalNotes,
+          sectionCount: sections.length,
+          totalDurationMs
+        };
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function renderViewer() {
+        const timeline = computeTimelineAndStats();
+
+        if (!timeline) {
+          el.emptyViewerMsg.classList.remove("hidden");
+          el.chartCanvas.classList.add("hidden");
+          el.statNotes.textContent = "0";
+          el.statSections.textContent = "0";
+          el.statDuration.textContent = "0.0 s";
+          el.zoomCapNotice.textContent = "Tope máximo: 30 000 px";
+          return;
+        }
+
+        el.emptyViewerMsg.classList.add("hidden");
+        el.chartCanvas.classList.remove("hidden");
+
+        el.statNotes.textContent = String(timeline.totalNotes);
+        el.statSections.textContent = String(timeline.sectionCount);
+        el.statDuration.textContent = (timeline.totalDurationMs / 1000).toFixed(1) + " s";
+
+        const requestedZoom = parseFloat(el.zoomSlider.value) || 0.14;
+        el.zoomValueLabel.textContent = requestedZoom.toFixed(2);
+
+        const topPad = 18;
+        const bottomPad = 24;
+        const rawHeight = Math.ceil(topPad + bottomPad + timeline.totalDurationMs * requestedZoom);
+        let canvasCssHeight = rawHeight;
+        let effectivePxPerMs = requestedZoom;
+        let isCapped = false;
+
+        if (canvasCssHeight > MAX_CANVAS_HEIGHT) {
+          canvasCssHeight = MAX_CANVAS_HEIGHT;
+          effectivePxPerMs = (MAX_CANVAS_HEIGHT - topPad - bottomPad) / timeline.totalDurationMs;
+          isCapped = true;
+        }
+        if (canvasCssHeight < 280) {
+          canvasCssHeight = 280;
+        }
+
+        el.zoomCapNotice.textContent = isCapped
+          ? `Tope alcanzado (${MAX_CANVAS_HEIGHT} px)`
+          : `Altura: ${canvasCssHeight} px (máx. 30 000 px)`;
+
+        const containerWidth = Math.max(el.canvasScroll.clientWidth || 320, 280);
+        const rawDpr = window.devicePixelRatio || 1;
+        // Asegurar que ni CSS height ni bitmap backing-store height superen 30000 px
+        const maxBitmapScale = Math.min(rawDpr, 2, MAX_CANVAS_HEIGHT / canvasCssHeight);
+        const dpr = Math.max(1, maxBitmapScale);
+
+        const canvas = el.chartCanvas;
+        canvas.style.width = containerWidth + "px";
+        canvas.style.height = canvasCssHeight + "px";
+        canvas.width = Math.floor(containerWidth * dpr);
+        canvas.height = Math.floor(canvasCssHeight * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cCanvasBg = getCssVar("--canvas-bg") || "#101320";
+        const cLaneAlt = getCssVar("--lane-alt") || "rgba(255,255,255,0.04)";
+        const cLaneLine = getCssVar("--lane-line") || "rgba(255,255,255,0.12)";
+        const cLaneCenter = getCssVar("--lane-center") || "rgba(255,255,255,0.6)";
+        const cBeatLine = getCssVar("--beat-line") || "rgba(255,255,255,0.08)";
+        const cSecTrue = getCssVar("--sec-true") || "#22c55e";
+        const cSecFalse = getCssVar("--sec-false") || "#ef4444";
+        const cGutterBg = getCssVar("--gutter-bg") || "#191d2e";
+        const cGutterText = getCssVar("--gutter-text") || "#b7c0db";
+        const cNoteStroke = getCssVar("--note-stroke") || "rgba(0,0,0,0.85)";
+
+        const chartWidth = containerWidth - GUTTER_WIDTH;
+        const laneWidth = chartWidth / 8;
+
+        // Fondo general y gutter
+        ctx.fillStyle = cCanvasBg;
+        ctx.fillRect(0, 0, containerWidth, canvasCssHeight);
+
+        ctx.fillStyle = cGutterBg;
+        ctx.fillRect(0, 0, GUTTER_WIDTH, canvasCssHeight);
+
+        // Sombreado alterno de carriles (bloque derecho 4-7 + alternancia)
+        for (let lane = 0; lane < 8; lane++) {
+          if (lane % 2 === 1) {
+            ctx.fillStyle = cLaneAlt;
+            ctx.fillRect(GUTTER_WIDTH + lane * laneWidth, 0, laneWidth, canvasCssHeight);
+          }
+        }
+
+        // Líneas verticales de carril
+        for (let lane = 0; lane <= 8; lane++) {
+          const x = GUTTER_WIDTH + lane * laneWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvasCssHeight);
+          if (lane === 4) {
+            ctx.strokeStyle = cLaneCenter;
+            ctx.lineWidth = 2.5;
+          } else {
+            ctx.strokeStyle = cLaneLine;
+            ctx.lineWidth = 1;
+          }
+          ctx.stroke();
+        }
+
+        // Líneas de beats y de secciones
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textBaseline = "top";
+
+        for (let s = 0; s < timeline.sections.length; s++) {
+          const sec = timeline.sections[s];
+          const yStart = topPad + sec.startMs * effectivePxPerMs;
+
+          // Subdivisión de beats dentro de la sección
+          const beats = Math.max(1, Math.round(sec.sectionBeats));
+          const beatMs = sec.durationMs / sec.sectionBeats;
+          ctx.strokeStyle = cBeatLine;
+          ctx.lineWidth = 1;
+          for (let b = 1; b < beats; b++) {
+            const yBeat = topPad + (sec.startMs + b * beatMs) * effectivePxPerMs;
+            ctx.beginPath();
+            ctx.moveTo(GUTTER_WIDTH, yBeat);
+            ctx.lineTo(containerWidth, yBeat);
+            ctx.stroke();
+          }
+
+          // Línea de inicio de sección (verde si mustHitSection, roja si false)
+          const secColor = sec.mustHitSection ? cSecTrue : cSecFalse;
+          ctx.strokeStyle = secColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, yStart);
+          ctx.lineTo(containerWidth, yStart);
+          ctx.stroke();
+
+          // Número de sección
+          ctx.fillStyle = secColor;
+          ctx.fillText(`#${sec.index}`, 5, yStart + 3);
+
+          if (sec.changeBPM) {
+            ctx.fillStyle = cGutterText;
+            ctx.font = "600 9px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(`${Math.round(sec.bpm)}`, 5, yStart + 16);
+            ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          }
+        }
+
+        // Línea final del chart
+        if (timeline.sections.length > 0) {
+          const lastSec = timeline.sections[timeline.sections.length - 1];
+          const yEnd = topPad + lastSec.endMs * effectivePxPerMs;
+          ctx.strokeStyle = cLaneLine;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, yEnd);
+          ctx.lineTo(containerWidth, yEnd);
+          ctx.stroke();
+        }
+
+        // Recopilar todas las notas para dibujar sustains debajo y círculos arriba
+        const allNotes = [];
+        for (let s = 0; s < timeline.sections.length; s++) {
+          const secNotes = timeline.sections[s].notes;
+          for (let i = 0; i < secNotes.length; i++) {
+            allNotes.push(secNotes[i]);
+          }
+        }
+
+        const sustainWidth = Math.max(6, laneWidth * 0.36);
+        const noteRadius = Math.max(5, Math.min(laneWidth * 0.34, 15));
+
+        // 1) Sustains semitransparentes
+        for (let i = 0; i < allNotes.length; i++) {
+          const [time, lane, sustain] = allNotes[i];
+          if (lane < 0 || lane > 7 || sustain <= 0) continue;
+          const color = LANE_COLORS[lane % 4];
+          const xCenter = GUTTER_WIDTH + (lane + 0.5) * laneWidth;
+          const yTop = topPad + time * effectivePxPerMs;
+          const height = Math.max(2, sustain * effectivePxPerMs);
+
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          ctx.fillStyle = color;
+          const rx = xCenter - sustainWidth / 2;
+          const r = sustainWidth / 2;
+          ctx.beginPath();
+          ctx.moveTo(rx, yTop);
+          ctx.lineTo(rx + sustainWidth, yTop);
+          ctx.lineTo(rx + sustainWidth, yTop + height - r);
+          if (height > r) {
+            ctx.arc(xCenter, yTop + height - r, r, 0, Math.PI, false);
+          } else {
+            ctx.lineTo(rx, yTop + height);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2) Círculos de nota + estrella ★ para notas especiales
+        for (let i = 0; i < allNotes.length; i++) {
+          const [time, lane, , noteType] = allNotes[i];
+          if (lane < 0 || lane > 7) continue;
+
+          const color = LANE_COLORS[lane % 4];
+          const xCenter = GUTTER_WIDTH + (lane + 0.5) * laneWidth;
+          const yCenter = topPad + time * effectivePxPerMs;
+
+          ctx.beginPath();
+          ctx.arc(xCenter, yCenter, noteRadius, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = cNoteStroke;
+          ctx.stroke();
+
+          if (noteType && noteType !== "") {
+            ctx.save();
+            ctx.font = `bold ${Math.max(10, Math.round(noteRadius * 1.15))}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#0b0d14";
+            ctx.strokeText("★", xCenter, yCenter + 0.5);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText("★", xCenter, yCenter + 0.5);
+            ctx.restore();
+          }
+        }
+      }
+
+      function populateFormFromSong(songObj, fileName) {
+        const baseName = fileName.replace(/\.json$/i, "");
+        el.songNameInput.value = (typeof songObj.song === "string" && songObj.song.trim())
+          ? songObj.song.trim()
+          : baseName;
+
+        if (typeof songObj.bpm === "number" && Number.isFinite(songObj.bpm) && songObj.bpm > 0) {
+          el.bpmInput.value = String(songObj.bpm);
+        } else {
+          // Intentar tomar el bpm de la primera sección válida si falta en la raíz
+          const firstSecBpm = Array.isArray(songObj.notes) && songObj.notes[0] && Number(songObj.notes[0].bpm);
+          el.bpmInput.value = (Number.isFinite(firstSecBpm) && firstSecBpm > 0) ? String(firstSecBpm) : "120";
+        }
+
+        if (typeof songObj.speed === "number" && Number.isFinite(songObj.speed) && songObj.speed > 0) {
+          el.speedInput.value = String(songObj.speed);
+        } else {
+          el.speedInput.value = "2";
+        }
+
+        el.player2Input.value = (typeof songObj.player2 === "string" && songObj.player2.trim())
+          ? songObj.player2.trim()
+          : "dad";
+
+        const gfVal = (typeof songObj.gfVersion === "string" && songObj.gfVersion.trim())
+          ? songObj.gfVersion.trim()
+          : ((typeof songObj.gf === "string" && songObj.gf.trim()) ? songObj.gf.trim() : "gf");
+        el.gfInput.value = gfVal;
+
+        el.stageInput.value = (typeof songObj.stage === "string" && songObj.stage.trim())
+          ? songObj.stage.trim()
+          : "stage";
+      }
+
+      function handleJsonText(text, fileName) {
+        el.fileError.classList.add("hidden");
+        el.downloadFeedback.classList.add("hidden");
+
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (err) {
+          state.rawRoot = null;
+          state.sourceSong = null;
+          el.fileMeta.classList.add("hidden");
+          el.fileError.textContent = "El archivo no es un JSON válido: " + (err && err.message ? err.message : "error de sintaxis");
+          el.fileError.classList.remove("hidden");
+          renderNotices();
+          renderViewer();
+          return;
+        }
+
+        if (!parsed || typeof parsed !== "object") {
+          el.fileError.textContent = "Estructura JSON inválida.";
+          el.fileError.classList.remove("hidden");
+          return;
+        }
+
+        const songObj = (parsed.song && typeof parsed.song === "object" && !Array.isArray(parsed.song))
+          ? parsed.song
+          : parsed;
+
+        if (!Array.isArray(songObj.notes)) {
+          // Aceptar archivos incompletos creando un arreglo vacío si falta notes
+          songObj.notes = [];
+        }
+
+        state.rawRoot = parsed;
+        state.sourceSong = songObj;
+        state.fileName = fileName || "chart.json";
+        state.detectedFormat = detectChartFormat(songObj);
+
+        el.fileNameLabel.textContent = state.fileName;
+        el.fileStatusText.textContent = `${songObj.notes.length} secciones leídas`;
+        el.formatPill.textContent = state.detectedFormat;
+        el.fileMeta.classList.remove("hidden");
+
+        populateFormFromSong(songObj, state.fileName);
+        renderNotices();
+        renderViewer();
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const isConvert = tab === "convert";
+        el.tabConvertBtn.setAttribute("aria-selected", String(isConvert));
+        el.tabViewerBtn.setAttribute("aria-selected", String(!isConvert));
+        el.panelConvert.classList.toggle("active", isConvert);
+        el.panelViewer.classList.toggle("active", !isConvert);
+        if (!isConvert) {
+          requestAnimationFrame(renderViewer);
+        }
+      }
+
+      function downloadConvertedJson() {
+        el.downloadFeedback.classList.add("hidden");
+        const result = convertChart();
+        if (!result) {
+          el.fileError.textContent = "Primero selecciona un archivo .json válido para convertir.";
+          el.fileError.classList.remove("hidden");
+          return;
+        }
+
+        const jsonString = JSON.stringify(result.psychData, null, 2);
+        const safeSong = (result.psychData.song.song || "chart")
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/gi, "-")
+          .replace(/^-+|-+$/g, "") || "chart";
+        const outFileName = `${safeSong}-psych.json`;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveJson === "function") {
+          window.AndroidBridge.saveJson(outFileName, jsonString);
+          el.downloadFeedback.textContent = `Listo para guardar: ${outFileName}`;
+          el.downloadFeedback.classList.remove("hidden");
+          return;
+        }
+
+        const blob = new Blob([jsonString], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = outFileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        el.downloadFeedback.textContent = `Descargado: ${outFileName}`;
+        el.downloadFeedback.classList.remove("hidden");
+      }
+
+      // Eventos UI
+      el.fileInput.addEventListener("change", (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => handleJsonText(String(reader.result || ""), file.name);
+        reader.onerror = () => {
+          el.fileError.textContent = "No se pudo leer el archivo seleccionado.";
+          el.fileError.classList.remove("hidden");
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+      });
+
+      el.tabConvertBtn.addEventListener("click", () => setActiveTab("convert"));
+      el.tabViewerBtn.addEventListener("click", () => setActiveTab("viewer"));
+
+      el.bpmInput.addEventListener("input", () => {
+        renderNotices();
+        renderViewer();
+      });
+
+      el.zoomSlider.addEventListener("input", () => {
+        renderViewer();
+      });
+
+      el.downloadBtn.addEventListener("click", downloadConvertedJson);
+
+      window.addEventListener("resize", () => {
+        if (state.activeTab === "viewer") {
+          renderViewer();
+        }
+      });
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        if (typeof mq.addEventListener === "function") {
+          mq.addEventListener("change", () => {
+            if (state.activeTab === "viewer") renderViewer();
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

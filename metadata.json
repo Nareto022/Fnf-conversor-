@@ -1,0 +1,6 @@
+{
+  "name": "FNF Chart",
+  "description": "Conversor y visor de charts de Friday Night Funkin' de Leather Engine a Psych Engine 1.0.4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
